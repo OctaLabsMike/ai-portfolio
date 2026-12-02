@@ -1,6 +1,6 @@
 [
   {
-    "updatedAt": "2026-12-02T11:44:18.283Z",
+    "updatedAt": "2026-12-02T12:18:40.910Z",
     "createdAt": "2026-11-12T11:24:59.116Z",
     "id": "xcZbFhpqFRXru6Vc",
     "name": "Job order creation from document",
@@ -9,24 +9,9 @@
     "isArchived": false,
     "nodes": [
       {
-        "parameters": {},
-        "type": "n8n-nodes-base.manualTrigger",
-        "typeVersion": 1,
-        "position": [
-          -1072,
-          -208
-        ],
-        "id": "92b6259b-ca45-48f7-8040-6e10bf1b78fc",
-        "name": "When clicking ‘Execute workflow’",
-        "notesInFlow": true,
-        "retryOnFail": false,
-        "waitBetweenTries": 5000,
-        "notes": "Manual start for testing. Will be replaced by an email or form trigger."
-      },
-      {
         "parameters": {
           "promptType": "define",
-          "text": "=Extract the job requirements from the client document below.\nUse only information stated in the document. Do not guess.\n\nFormatting rules:\n- start_date: ISO format YYYY-MM-DD.\n- work_mode: exactly one of \"remote\", \"hybrid\", \"onsite\". Put details (e.g. office days) in work_mode_details.\n- min_experience_years: minimum years of experience as a number (e.g. \"5+ years\" -> 5). If not stated, use 0.\n- client_budget: the rate or budget stated by the client, with currency and unit. If the client asks for our rate instead, leave it empty.\n- job_description: 1–2 sentence summary of the role and responsibilities.\n- must_have_skills / nice_to_have_skills: skills and experience areas, without languages and without years of experience. Keep alternatives as one item, exactly as in the document (e.g. \"Azure Data Factory or Databricks\"); never split \"or\" into separate items.\n- languages_required: languages the client requires, with level if stated (e.g. \"English B2\").\n- languages_nice_to_have: languages described as an advantage, plus, nice to have, etc.\n\nIf a field is not stated, use an empty string, an empty array, or 0 for numbers.\n\nmissing_info rules:\n- For each required field that is not stated, add an object with:\n  - \"field\": the exact field name from this list: client, position, headcount, seniority, location, work_mode, start_date, duration_months, client_budget, job_description, must_have_skills\n  - \"question\": one short question in English for the account manager, asking for exactly that information.\n- Never add optional fields: work_mode_details, min_experience_years, nice_to_have_skills, languages_required, languages_nice_to_have.\n- Do NOT add client_budget if the client asks for our rate.\n- If nothing is missing, return an empty array.\n\nDocument:\n{{ $json.document }}",
+          "text": "=Extract the job requirements from the client document below.\nUse only information stated in the document. Do not guess.\n\nFormatting rules:\n- start_date: ISO format YYYY-MM-DD.\n- work_mode: exactly one of \"remote\", \"hybrid\", \"onsite\". Put details (e.g. office days) in work_mode_details.\n- min_experience_years: minimum years of experience as a number (e.g. \"5+ years\" -> 5). If not stated, use 0.\n- client_budget: the rate or budget stated by the client, with currency and unit. If the client asks for our rate instead, leave it empty.\n- job_description: 1–2 sentence summary of the role and responsibilities.\n- must_have_skills / nice_to_have_skills: skills and experience areas, without languages and without years of experience. Keep alternatives as one item, exactly as in the document (e.g. \"Azure Data Factory or Databricks\"); never split \"or\" into separate items.\n- languages_required: languages the client requires, with level if stated (e.g. \"English B2\").\n- languages_nice_to_have: languages described as an advantage, plus, nice to have, etc.\n\nIf a field is not stated, use an empty string, an empty array, or 0 for numbers.\n\nmissing_info rules:\n- For each required field that is not stated, add an object with:\n  - \"field\": the exact field name from this list: client, position, headcount, seniority, location, work_mode, start_date, duration_months, client_budget, job_description, must_have_skills\n  - \"question\": one short question in English for the account manager, asking for exactly that information.\n- Never add optional fields: work_mode_details, min_experience_years, nice_to_have_skills, languages_required, languages_nice_to_have.\n- Do NOT add client_budget if the client asks for our rate.\n- If nothing is missing, return an empty array.\n\nDocument:\n{{ $json.text }}",
           "hasOutputParser": true,
           "batching": {}
         },
@@ -98,36 +83,11 @@
         "type": "n8n-nodes-base.stickyNote",
         "typeVersion": 1,
         "position": [
-          -1120,
-          -720
+          -1872,
+          -880
         ],
         "id": "d10e9d91-ecab-4bae-a444-db9d3acbf48b",
         "name": "Sticky Note"
-      },
-      {
-        "parameters": {
-          "assignments": {
-            "assignments": [
-              {
-                "id": "68987d2d-2094-45fc-b5f1-9a2a030e8639",
-                "name": "document",
-                "value": "Client: Baltic Freight Systems sp. z o.o. Subject: Request for contractors – Senior Data Engineer  We are looking for 2 Senior Data Engineers to join our logistics analytics team. initial contract 12 months with an extension option. Location: Gdańsk, hybrid (2 days per week in the office).  Required: 5+ years in data engineering, Python, SQL, Apache Spark, experience with Azure Data Factory or Databricks. Nice to have: Kafka, Terraform, experience in logistics or transport. Languages: English min. B2, Polish is an advantage. Please provide your B2B daily rate.",
-                "type": "string"
-              }
-            ]
-          },
-          "options": {}
-        },
-        "type": "n8n-nodes-base.set",
-        "typeVersion": 3.5,
-        "position": [
-          -880,
-          -208
-        ],
-        "id": "8583c240-023c-43c1-9b80-c9789ceb46ee",
-        "name": "Edit Fields",
-        "notesInFlow": true,
-        "notes": "Sample client document (fictional data) used as test input"
       },
       {
         "parameters": {
@@ -511,20 +471,51 @@
         ],
         "id": "844a6677-e2cb-4b0a-8392-9c9c7fe85251",
         "name": "No Operation, do nothing"
+      },
+      {
+        "parameters": {
+          "formTitle": "New job order",
+          "formDescription": "Upload the client's requirements document (.pdf or .docx).",
+          "formFields": {
+            "values": [
+              {
+                "fieldLabel": "Client document",
+                "fieldType": "file",
+                "multipleFiles": false,
+                "acceptFileTypes": ".pdf",
+                "requiredField": true
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.formTrigger",
+        "typeVersion": 2.6,
+        "position": [
+          -1184,
+          -320
+        ],
+        "id": "0754a511-792c-49b5-a478-61223db7e4bb",
+        "name": "Client document",
+        "webhookId": "10f863c9-fa07-4a11-b4aa-7eba613497fe"
+      },
+      {
+        "parameters": {
+          "operation": "pdf",
+          "binaryPropertyName": "={{ Object.keys($binary)[0] }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.extractFromFile",
+        "typeVersion": 1.2,
+        "position": [
+          -896,
+          -208
+        ],
+        "id": "2baef186-f360-4069-8832-b2ebda259546",
+        "name": "Extract: PDF"
       }
     ],
     "connections": {
-      "When clicking ‘Execute workflow’": {
-        "main": [
-          [
-            {
-              "node": "Edit Fields",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
       "Anthropic Chat Model": {
         "ai_languageModel": [
           [
@@ -542,17 +533,6 @@
             {
               "node": "Basic LLM Chain",
               "type": "ai_outputParser",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Edit Fields": {
-        "main": [
-          [
-            {
-              "node": "Basic LLM Chain",
-              "type": "main",
               "index": 0
             }
           ]
@@ -789,6 +769,28 @@
             }
           ]
         ]
+      },
+      "Client document": {
+        "main": [
+          [
+            {
+              "node": "Extract: PDF",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Extract: PDF": {
+        "main": [
+          [
+            {
+              "node": "Basic LLM Chain",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
       }
     },
     "settings": {
@@ -802,9 +804,9 @@
     },
     "nodeGroups": [],
     "pinData": {},
-    "versionId": "9ec60cf3-bd31-41bd-9015-2b94f4503150",
+    "versionId": "4a3a7c21-d1df-47c8-b653-088776042aad",
     "activeVersionId": null,
-    "versionCounter": 436,
+    "versionCounter": 468,
     "triggerCount": 0,
     "sourceWorkflowId": null,
     "tags": [],

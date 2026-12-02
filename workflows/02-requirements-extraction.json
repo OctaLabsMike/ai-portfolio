@@ -1,6 +1,6 @@
 [
   {
-    "updatedAt": "2026-12-02T11:20:22.028Z",
+    "updatedAt": "2026-12-02T11:44:18.283Z",
     "createdAt": "2026-11-12T11:24:59.116Z",
     "id": "xcZbFhpqFRXru6Vc",
     "name": "Job order creation from document",
@@ -385,7 +385,7 @@
         "type": "n8n-nodes-base.if",
         "typeVersion": 2.4,
         "position": [
-          2512,
+          2688,
           -480
         ],
         "id": "b4dc14d8-dabe-4eae-9f9e-1f9c08974355",
@@ -403,6 +403,114 @@
         ],
         "id": "48597be2-fd49-4437-8df4-06bc0275f6eb",
         "name": "Rate lookup"
+      },
+      {
+        "parameters": {
+          "jsCode": "// Signed resume URL for every Wait form in this execution (includes ?signature=…).\n// In manual runs console.log goes to the browser console (F12 → Console).\nconst url = $execution.resumeFormUrl;\nconsole.log('FORM URL:', url);\nreturn $input.all().map(i => ({ json: { ...i.json, form_url: url } }));"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2512,
+          -480
+        ],
+        "id": "c34964d7-3984-4765-8445-f92078d70dcb",
+        "name": "Form link"
+      },
+      {
+        "parameters": {
+          "resume": "form",
+          "formTitle": "Pricing",
+          "formDescription": "={{ $json.pricing_form_text }}",
+          "formFields": {
+            "values": [
+              {
+                "fieldLabel": "Rate source",
+                "fieldType": "dropdown",
+                "fieldOptions": {
+                  "values": [
+                    {
+                      "option": "Rate card"
+                    },
+                    {
+                      "option": "Manual"
+                    },
+                    {
+                      "option": "Skip - pricing form"
+                    }
+                  ]
+                },
+                "requiredField": true
+              },
+              {
+                "fieldLabel": "Manual rate min",
+                "fieldType": "number"
+              },
+              {
+                "fieldLabel": "Manual rate max",
+                "fieldType": "number"
+              },
+              {
+                "fieldLabel": "Manual rate basis",
+                "fieldType": "dropdown",
+                "fieldOptions": {
+                  "values": [
+                    {
+                      "option": "% of client rate"
+                    },
+                    {
+                      "option": "PLN per day"
+                    }
+                  ]
+                }
+              },
+              {
+                "fieldLabel": "Margin value",
+                "fieldType": "number"
+              }
+            ]
+          },
+          "limitWaitTime": true,
+          "resumeAmount": 48,
+          "options": {
+            "respondWithOptions": {
+              "values": {}
+            }
+          }
+        },
+        "type": "n8n-nodes-base.wait",
+        "typeVersion": 1.1,
+        "position": [
+          2912,
+          -384
+        ],
+        "id": "ab44ee43-abcc-46b6-a52d-6b9c5a990e59",
+        "name": "Pricing form",
+        "webhookId": "7470dbd8-0c83-43f9-b258-7f3f18211cec"
+      },
+      {
+        "parameters": {
+          "jsCode": "// Price – port of cmd_price() from skills/cjo/scripts/lookup_rate.py\n// Mode: Run Once for All Items. Input: answers from Pricing form or Margin form.\nconst form = $input.first().json;\nconst {\n  rate_lookup: lk, client_budget_parsed: budget, rate_card_settings: settings,\n  pricing_form_text, margin_form_text, form_url, ...jo\n} = $('Rate lookup').first().json;\nconst days = Number(settings.working_days_per_month);\n\n// Python round(): half-to-even\nconst pyRound = (x) => {\n  const f = Math.floor(x);\n  if (Math.abs(x - f - 0.5) < 1e-9) return f % 2 === 0 ? f : f + 1;\n  return Math.round(x);\n};\n// Empty Number fields in n8n forms arrive as 0 – treat 0 and invalid values as \"not given\"\nconst num = (v) => {\n  if (v === '' || v === null || v === undefined) return null;\n  const n = Number(v);\n  return Number.isFinite(n) && n > 0 ? n : null;\n};\n\nconst base = { role: lk.role, level: lk.level, market_sources: [] };\nconst review = (source, reason) =>\n  [{ json: { ...jo, pricing: { status: 'pricing_review_required', source, ...base, reason } } }];\n\n// --- 3a. Rate source ---\nconst choice = form['Rate source']; // undefined → input came from Margin form\nlet source, basis, rmin, rmax;\nif (choice === undefined) {\n  source = 'client_budget'; basis = 'client';\n  rmin = budget.rate_min; rmax = budget.rate_max;\n} else if (choice.startsWith('Skip')) {\n  return review(null, 'Pricing skipped in the pricing form');\n} else if (choice === 'Rate card') {\n  if (!lk.match) return review('rate_card', lk.reason);\n  source = 'rate_card'; basis = 'client';\n  rmin = num(lk.rate_min); rmax = num(lk.rate_max);\n} else {\n  source = 'manual';\n  basis = form['Manual rate basis'] === 'Candidate rate' ? 'candidate' : 'client';\n  rmin = num(form['Manual rate min']); rmax = num(form['Manual rate max']);\n  if (rmin === null) return review('manual', 'Manual rate min is empty');\n}\nif (rmax === null) rmax = rmin;\n\n// --- 3b. Margin ---\nconst mval = num(form['Margin value']);\nif (mval === null) return review(source, 'Margin value is empty');\nconst pct = form['Margin type'] === 'PLN per day' ? null : mval;\nconst amount = pct === null ? mval : null;\nconst toCandidate = (c) => (pct !== null ? c * (1 - pct / 100) : c - amount);\nconst toClient = (c) => (pct !== null ? c / (1 - pct / 100) : c + amount);\n\nlet client, cand;\nif (basis === 'client') { client = [rmin, rmax]; cand = [toCandidate(rmin), toCandidate(rmax)]; }\nelse { cand = [rmin, rmax]; client = [toClient(rmin), toClient(rmax)]; }\nclient = client.map(pyRound); cand = cand.map(pyRound);\n\nconst mult = days * jo.duration_months * jo.headcount;\nreturn [{ json: { ...jo, pricing: {\n  status: 'priced', source, ...base, basis,\n  margin: pct !== null ? `${pct}% of client rate` : `${amount} PLN/day`,\n  client_rate_min: client[0], client_rate_max: client[1],\n  candidate_rate_min: cand[0], candidate_rate_max: cand[1],\n  contract_value_min: client[0] * mult, contract_value_max: client[1] * mult,\n  calculation: `client rate × ${days} days × ${jo.duration_months} months × ${jo.headcount} people`,\n} } }];"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          3136,
+          -384
+        ],
+        "id": "e7687cb9-7b28-4d50-9a68-c6a6c67a7aba",
+        "name": "Price"
+      },
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.noOp",
+        "typeVersion": 1,
+        "position": [
+          3360,
+          -384
+        ],
+        "id": "844a6677-e2cb-4b0a-8392-9c9c7fe85251",
+        "name": "No Operation, do nothing"
       }
     ],
     "connections": {
@@ -629,14 +737,53 @@
       "Budget usable?": {
         "main": [
           [],
-          []
+          [
+            {
+              "node": "Pricing form",
+              "type": "main",
+              "index": 0
+            }
+          ]
         ]
       },
       "Rate lookup": {
         "main": [
           [
             {
+              "node": "Form link",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Form link": {
+        "main": [
+          [
+            {
               "node": "Budget usable?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Pricing form": {
+        "main": [
+          [
+            {
+              "node": "Price",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Price": {
+        "main": [
+          [
+            {
+              "node": "No Operation, do nothing",
               "type": "main",
               "index": 0
             }
@@ -655,9 +802,9 @@
     },
     "nodeGroups": [],
     "pinData": {},
-    "versionId": "115ff6f2-b760-49b0-868b-32f33ca146eb",
+    "versionId": "9ec60cf3-bd31-41bd-9015-2b94f4503150",
     "activeVersionId": null,
-    "versionCounter": 394,
+    "versionCounter": 436,
     "triggerCount": 0,
     "sourceWorkflowId": null,
     "tags": [],

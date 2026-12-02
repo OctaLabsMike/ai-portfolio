@@ -12,6 +12,7 @@ services:
       - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
     volumes:
       - n8n_data:/home/node/.n8n
+      - ../skills/cjo/assets:/home/node/.n8n-files/rate-card:ro
 
 volumes:
   n8n_data:

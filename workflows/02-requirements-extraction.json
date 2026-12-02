@@ -1,6 +1,6 @@
 [
   {
-    "updatedAt": "2026-11-15T13:28:34.847Z",
+    "updatedAt": "2026-12-02T11:20:22.028Z",
     "createdAt": "2026-11-12T11:24:59.116Z",
     "id": "xcZbFhpqFRXru6Vc",
     "name": "Job order creation from document",
@@ -13,8 +13,8 @@
         "type": "n8n-nodes-base.manualTrigger",
         "typeVersion": 1,
         "position": [
-          -784,
-          176
+          -1072,
+          -208
         ],
         "id": "92b6259b-ca45-48f7-8040-6e10bf1b78fc",
         "name": "When clicking ‘Execute workflow’",
@@ -33,8 +33,8 @@
         "type": "@n8n/n8n-nodes-langchain.chainLlm",
         "typeVersion": 1.9,
         "position": [
-          -336,
-          -144
+          -624,
+          -208
         ],
         "id": "c13d013e-656e-4da5-80de-78e61e6f65a0",
         "name": "Basic LLM Chain",
@@ -59,8 +59,8 @@
         "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
         "typeVersion": 1.6,
         "position": [
-          -80,
-          128
+          -528,
+          80
         ],
         "id": "7ffbb819-4d15-41b3-8dac-ea828eecf64c",
         "name": "Anthropic Chat Model",
@@ -80,8 +80,8 @@
         "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
         "typeVersion": 1.3,
         "position": [
-          176,
-          112
+          -336,
+          80
         ],
         "id": "588e460d-2a12-44a9-9b15-ae0a1c92bd3a",
         "name": "Structured Output Parser",
@@ -98,8 +98,8 @@
         "type": "n8n-nodes-base.stickyNote",
         "typeVersion": 1,
         "position": [
-          -1072,
-          -592
+          -1120,
+          -720
         ],
         "id": "d10e9d91-ecab-4bae-a444-db9d3acbf48b",
         "name": "Sticky Note"
@@ -121,8 +121,8 @@
         "type": "n8n-nodes-base.set",
         "typeVersion": 3.5,
         "position": [
-          -560,
-          -16
+          -880,
+          -208
         ],
         "id": "8583c240-023c-43c1-9b80-c9789ceb46ee",
         "name": "Edit Fields",
@@ -157,8 +157,8 @@
         "type": "n8n-nodes-base.if",
         "typeVersion": 2.4,
         "position": [
-          96,
-          -144
+          48,
+          -208
         ],
         "id": "46e58168-8cdd-4c0f-9710-8fa6b0789da2",
         "name": "If"
@@ -181,8 +181,8 @@
         "type": "n8n-nodes-base.set",
         "typeVersion": 3.5,
         "position": [
-          512,
-          -272
+          336,
+          -416
         ],
         "id": "a6e6f8b9-9d27-4563-855c-4e6fd6744c4d",
         "name": "Prepare review"
@@ -209,8 +209,8 @@
         "type": "n8n-nodes-base.wait",
         "typeVersion": 1.1,
         "position": [
-          768,
-          -288
+          544,
+          -416
         ],
         "id": "af77ab9b-2949-465b-94dc-ade8f1dabd5a",
         "name": "Wait",
@@ -223,8 +223,8 @@
         "type": "n8n-nodes-base.code",
         "typeVersion": 2,
         "position": [
-          1120,
-          -272
+          784,
+          -416
         ],
         "id": "a819fda8-2ebd-4b86-81a3-6504581147e0",
         "name": "Merge answers"
@@ -236,8 +236,8 @@
         "type": "n8n-nodes-base.code",
         "typeVersion": 2,
         "position": [
-          256,
-          -80
+          544,
+          -64
         ],
         "id": "d4fdf537-bbfd-4679-a145-64d06f033cbe",
         "name": "Normalize"
@@ -247,8 +247,8 @@
         "type": "n8n-nodes-base.noOp",
         "typeVersion": 1,
         "position": [
-          864,
-          160
+          1104,
+          -160
         ],
         "id": "9519c851-6cef-48df-833f-d3d6cfd2fc2f",
         "name": "Requirements – final"
@@ -260,11 +260,149 @@
         "type": "n8n-nodes-base.code",
         "typeVersion": 2,
         "position": [
-          -48,
-          -288
+          -240,
+          -208
         ],
         "id": "0d9f3d98-8957-4a73-b781-0536905e1595",
         "name": "Check required"
+      },
+      {
+        "parameters": {
+          "fileSelector": "/home/node/.n8n-files/rate-card/rate-card.xlsx",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.readWriteFile",
+        "typeVersion": 1.1,
+        "position": [
+          1328,
+          -160
+        ],
+        "id": "b4544023-5409-4fb1-bbe1-536c3f3e502d",
+        "name": "Read rate card"
+      },
+      {
+        "parameters": {
+          "operation": "xlsx",
+          "options": {
+            "sheetName": "settings"
+          }
+        },
+        "type": "n8n-nodes-base.extractFromFile",
+        "typeVersion": 1.2,
+        "position": [
+          1664,
+          -240
+        ],
+        "id": "0ac80d24-f3d7-44b5-82bd-63d8cdca59a2",
+        "name": "Extract: settings"
+      },
+      {
+        "parameters": {
+          "numberInputs": 4
+        },
+        "type": "n8n-nodes-base.merge",
+        "typeVersion": 3.2,
+        "position": [
+          2064,
+          -480
+        ],
+        "id": "7f3b265d-b059-45d4-a7f4-fb98fef03e48",
+        "name": "Merge sheets"
+      },
+      {
+        "parameters": {
+          "operation": "xlsx",
+          "options": {
+            "sheetName": "rates"
+          }
+        },
+        "type": "n8n-nodes-base.extractFromFile",
+        "typeVersion": 1.2,
+        "position": [
+          1664,
+          -768
+        ],
+        "id": "b922e24b-a72c-4b1b-ae04-ff9ef3522ab6",
+        "name": "Extract: rates"
+      },
+      {
+        "parameters": {
+          "operation": "xlsx",
+          "options": {
+            "sheetName": "role_aliases"
+          }
+        },
+        "type": "n8n-nodes-base.extractFromFile",
+        "typeVersion": 1.2,
+        "position": [
+          1664,
+          -592
+        ],
+        "id": "7fe0322d-f91d-4f1c-8125-b6bd3c6ffb72",
+        "name": "Extract: role_aliases"
+      },
+      {
+        "parameters": {
+          "operation": "xlsx",
+          "options": {
+            "sheetName": "seniority_map"
+          }
+        },
+        "type": "n8n-nodes-base.extractFromFile",
+        "typeVersion": 1.2,
+        "position": [
+          1664,
+          -400
+        ],
+        "id": "f7459b3a-6b26-4e98-8b20-ca8ea53463a6",
+        "name": "Extract: seniority_map"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 4
+            },
+            "conditions": [
+              {
+                "id": "9f89d01d-bcbe-4e2d-970f-a18ca5de3913",
+                "leftValue": "={{ $json.client_budget_parsed.ok }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.4,
+        "position": [
+          2512,
+          -480
+        ],
+        "id": "b4dc14d8-dabe-4eae-9f9e-1f9c08974355",
+        "name": "Budget usable?"
+      },
+      {
+        "parameters": {
+          "jsCode": "// Rate lookup – port of cmd_lookup() from skills/cjo/scripts/lookup_rate.py\n// Mode: Run Once for All Items. Reads the 4 sheets from the Extract nodes by name.\n\nconst jo = $('Requirements – final').first().json;\n\n// Same as read_sheet(): drop rows where every cell is empty (Excel keeps formatted blank rows)\nconst sheet = (node) => $(node).all().map((i) => i.json)\n  .filter((r) => Object.values(r).some((v) => v !== null && v !== undefined && v !== ''));\n\n// Same as contains(): whole-word match, case-insensitive.\n// Python's \\w is Unicode-aware, JS's is not – hence explicit Unicode classes (needed for \"młodszy\").\nconst W = '[\\\\p{L}\\\\p{M}\\\\p{N}_]';\nconst esc = (s) => s.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\nconst contains = (text, term) =>\n  new RegExp(`(?<![\\\\p{L}\\\\p{M}\\\\p{N}_.])${esc(String(term).toLowerCase())}(?!${W})`, 'u')\n    .test(String(text ?? '').toLowerCase());\n\nconst rates = sheet('Extract: rates');\nconst aliases = sheet('Extract: role_aliases')\n  .sort((a, b) => a.priority - b.priority || String(b.alias).length - String(a.alias).length);\nconst terms = sheet('Extract: seniority_map')\n  .sort((a, b) => String(b.term).length - String(a.term).length);\nconst settings = Object.fromEntries(sheet('Extract: settings').map((r) => [r.key, r.value]));\n\n// --- lookup (1:1 with cmd_lookup) ---\nconst role = aliases.find((r) => contains(jo.position, r.alias))?.role ?? null;\nconst level = terms.find((r) => contains(jo.seniority, r.term))?.seniority ?? null;\nconst base = { position: jo.position, seniority: jo.seniority, role, level };\nlet lookup;\nif (role === null) {\n  lookup = { ...base, match: false, reason: `position '${jo.position}' does not map to any role in the rate card` };\n} else if (level === null) {\n  lookup = { ...base, match: false, reason: `seniority '${jo.seniority}' does not map to junior/mid/senior/lead` };\n} else {\n  const hit = rates.find((r) => r.role === role && r.seniority === level);\n  lookup = hit\n    ? { ...base, match: true, rate_min: hit.rate_min, rate_max: hit.rate_max, currency: hit.currency, unit: hit.unit }\n    : { ...base, match: false, reason: `no rate for ${role} / ${level} in the rate card` };\n}\n\n// --- client_budget: free text → daily PLN rate (single value or range), otherwise a reason ---\nfunction parseBudget(raw) {\n  const text = String(raw ?? '').trim();\n  if (!text) return { given: false, ok: false };\n  const t = text.toLowerCase().replace(/(\\d)[\\s\\u00a0](?=\\d{3}\\b)/g, '$1'); // \"1 400\" → \"1400\"\n  const fail = (reason) => ({ given: true, ok: false, text, reason });\n  if (/eur|usd|gbp|€|\\$|£/.test(t)) return fail('client budget is not in PLN');\n  if (/(month|miesi|mies\\.|\\/m\\b|hour|godz|\\/h\\b|year|rok|annual)/.test(t)) return fail('client budget is not a daily rate');\n  if (!/(day|daily|dzie|dzien|dniówk|\\/d\\b|md\\b|man-day)/.test(t)) return fail('client budget does not state a daily rate');\n  const num = '(\\\\d+(?:[.,]\\\\d+)?)';\n  const m = t.match(new RegExp(`${num}\\\\s*(?:-|–|to|do)\\\\s*${num}`)) || t.match(new RegExp(num));\n  if (!m) return fail('no amount found in client budget');\n  const n = (s) => Number(s.replace(',', '.'));\n  return { given: true, ok: true, text, rate_min: n(m[1]), rate_max: m[2] ? n(m[2]) : n(m[1]) };\n}\n\nconst budget = parseBudget(jo.client_budget);\n\n// Ready-made descriptions for the two Wait forms (keeps expressions in the forms trivial)\nconst suggestion = lookup.match\n  ? `Rate card suggestion (${role} / ${level}): ${lookup.rate_min}–${lookup.rate_max} PLN/day (client rate).`\n  : `No rate card match: ${lookup.reason}.`;\nconst pricingFormText = [\n  budget.given && !budget.ok ? `Client budget \"${budget.text}\" cannot be used: ${budget.reason}.` : 'The client asks for our rate.',\n  suggestion,\n  'Manual rate fields are used only when Rate source = Manual. Margin % is a percentage of the client rate.',\n].join('\\n\\n');\nconst marginFormText = budget.ok\n  ? `Client budget \"${budget.text}\" → client rate ${budget.rate_min}${budget.rate_max !== budget.rate_min ? '–' + budget.rate_max : ''} PLN/day. Enter our margin. Margin % is a percentage of the client rate.`\n  : '';\n\nreturn [{\n  json: {\n    ...jo,\n    rate_lookup: lookup,\n    client_budget_parsed: budget,\n    rate_card_settings: settings,\n    pricing_form_text: pricingFormText,\n    margin_form_text: marginFormText,\n  },\n}];"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2288,
+          -480
+        ],
+        "id": "48597be2-fd49-4437-8df4-06bc0275f6eb",
+        "name": "Rate lookup"
       }
     ],
     "connections": {
@@ -395,6 +533,115 @@
             }
           ]
         ]
+      },
+      "Requirements – final": {
+        "main": [
+          [
+            {
+              "node": "Read rate card",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Read rate card": {
+        "main": [
+          [
+            {
+              "node": "Extract: rates",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Extract: role_aliases",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Extract: seniority_map",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Extract: settings",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Extract: settings": {
+        "main": [
+          [
+            {
+              "node": "Merge sheets",
+              "type": "main",
+              "index": 3
+            }
+          ]
+        ]
+      },
+      "Extract: rates": {
+        "main": [
+          [
+            {
+              "node": "Merge sheets",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Extract: role_aliases": {
+        "main": [
+          [
+            {
+              "node": "Merge sheets",
+              "type": "main",
+              "index": 1
+            }
+          ]
+        ]
+      },
+      "Extract: seniority_map": {
+        "main": [
+          [
+            {
+              "node": "Merge sheets",
+              "type": "main",
+              "index": 2
+            }
+          ]
+        ]
+      },
+      "Merge sheets": {
+        "main": [
+          [
+            {
+              "node": "Rate lookup",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Budget usable?": {
+        "main": [
+          [],
+          []
+        ]
+      },
+      "Rate lookup": {
+        "main": [
+          [
+            {
+              "node": "Budget usable?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
       }
     },
     "settings": {
@@ -407,57 +654,10 @@
       "templateCredsSetupCompleted": true
     },
     "nodeGroups": [],
-    "pinData": {
-      "Basic LLM Chain": [
-        {
-          "json": {
-            "output": {
-              "client": "Baltic Freight Systems sp. z o.o.",
-              "position": "Senior Data Engineer",
-              "headcount": 2,
-              "seniority": "Senior",
-              "min_experience_years": 5,
-              "location": "Gdańsk",
-              "work_mode": "hybrid",
-              "work_mode_details": "2 days per week in the office",
-              "start_date": "",
-              "duration_months": 12,
-              "client_budget": "",
-              "job_description": "Senior Data Engineers to join the logistics analytics team, responsible for data engineering tasks including pipeline development and data processing.",
-              "must_have_skills": [
-                "Python",
-                "SQL",
-                "Apache Spark",
-                "Azure Data Factory or Databricks"
-              ],
-              "nice_to_have_skills": [
-                "Kafka",
-                "Terraform",
-                "experience in logistics or transport"
-              ],
-              "languages_required": [
-                "English B2"
-              ],
-              "languages_nice_to_have": [
-                "Polish"
-              ],
-              "missing_info": [
-                {
-                  "field": "start_date",
-                  "question": "What is the start date for this position?"
-                }
-              ]
-            }
-          },
-          "pairedItem": {
-            "item": 0
-          }
-        }
-      ]
-    },
-    "versionId": "61ab3e36-c633-4783-b615-35ea6cd5e0cd",
+    "pinData": {},
+    "versionId": "115ff6f2-b760-49b0-868b-32f33ca146eb",
     "activeVersionId": null,
-    "versionCounter": 248,
+    "versionCounter": 394,
     "triggerCount": 0,
     "sourceWorkflowId": null,
     "tags": [],

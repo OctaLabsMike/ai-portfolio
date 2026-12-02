@@ -31,7 +31,7 @@ Claude (skills, plugins, API) · n8n · Docker · WSL2 (Ubuntu 24.04) · Microso
 
 - `n8n/` – self-hosted n8n (Docker Compose)
 - `skills/` – Claude skills
-- `workflows/` – exported n8n workflows (JSON)
+- `workflows/` – exported n8n workflows (JSON) and test documents
 
 ## Running n8n locally
 

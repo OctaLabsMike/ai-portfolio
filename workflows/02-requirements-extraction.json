@@ -1,6 +1,6 @@
 [
   {
-    "updatedAt": "2026-12-02T12:18:40.910Z",
+    "updatedAt": "2026-12-03T12:31:09.203Z",
     "createdAt": "2026-11-12T11:24:59.116Z",
     "id": "xcZbFhpqFRXru6Vc",
     "name": "Job order creation from document",
@@ -75,7 +75,7 @@
       },
       {
         "parameters": {
-          "content": "## cjo – Job order from client document\nClient document → structured job requirements, ready for rate lookup and ATS.\nAll data is fictional.\n\n**Flow**\n1. **Basic LLM Chain** (Claude Haiku 4.5, temp 0) + Structured Output Parser – extracts requirements to JSON\n2. **Check required** – rule-based validation: required fields the model left empty are added to `missing_info`\n3. **If** – anything missing?\n   - **yes** → **Prepare review** → **Wait** (form, 48h limit) → **Merge answers**\n   - **no** → **Normalize**\n4. **Requirements – final** – one output shape for both branches (`human_review` = audit trail)\n\n**Design**\n- LLM extracts, code validates\n- Human is asked only about what is missing\n- Timeout leaves unresolved items flagged, never silently filled\n\n**Next:** rate lookup → HTML job order → POST to ATS (mock)",
+          "content": "# cjo – Job order from client document\n## cjo – Job order from client document\nPDF from the client → requirements → human review of gaps → price from the shared Excel rate card → job order.\nAll data is fictional. Docs and test PDFs: `workflows/README.md`, `workflows/test-documents/`.\n\n**Rules**\n- The model extracts, code validates and calculates\n- A human answers only what is missing and chooses rate source + margin\n- Same rate card and same numbers as the Claude skill (`skills/cjo`)\n- Anything that cannot be priced → `pricing_review_required`, never a guessed rate\n\n**Testing:** the second form does not open by itself – copy `FORM URL` from the browser console (F12). The link must include `?signature=`. If a node looks stuck or shows \"loading data\", refresh the page (F5) or check Executions.",
           "height": 400,
           "width": 736,
           "color": 4
@@ -83,8 +83,8 @@
         "type": "n8n-nodes-base.stickyNote",
         "typeVersion": 1,
         "position": [
-          -1872,
-          -880
+          -1808,
+          -912
         ],
         "id": "d10e9d91-ecab-4bae-a444-db9d3acbf48b",
         "name": "Sticky Note"
@@ -163,7 +163,7 @@
             ]
           },
           "limitWaitTime": true,
-          "resumeAmount": 24,
+          "resumeAmount": 48,
           "options": {}
         },
         "type": "n8n-nodes-base.wait",
@@ -396,7 +396,7 @@
                       "option": "Manual"
                     },
                     {
-                      "option": "Skip - pricing form"
+                      "option": "Skip - pricing review"
                     }
                   ]
                 },
@@ -416,7 +416,21 @@
                 "fieldOptions": {
                   "values": [
                     {
-                      "option": "% of client rate"
+                      "option": "Client rate"
+                    },
+                    {
+                      "option": "Candidate rate"
+                    }
+                  ]
+                }
+              },
+              {
+                "fieldLabel": "Margin type",
+                "fieldType": "dropdown",
+                "fieldOptions": {
+                  "values": [
+                    {
+                      "option": "% client rate"
                     },
                     {
                       "option": "PLN per day"
@@ -462,20 +476,9 @@
         "name": "Price"
       },
       {
-        "parameters": {},
-        "type": "n8n-nodes-base.noOp",
-        "typeVersion": 1,
-        "position": [
-          3360,
-          -384
-        ],
-        "id": "844a6677-e2cb-4b0a-8392-9c9c7fe85251",
-        "name": "No Operation, do nothing"
-      },
-      {
         "parameters": {
           "formTitle": "New job order",
-          "formDescription": "Upload the client's requirements document (.pdf or .docx).",
+          "formDescription": "Upload the client's requirements document (.pdf)",
           "formFields": {
             "values": [
               {
@@ -513,6 +516,80 @@
         ],
         "id": "2baef186-f360-4069-8832-b2ebda259546",
         "name": "Extract: PDF"
+      },
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.noOp",
+        "typeVersion": 1,
+        "position": [
+          3360,
+          -384
+        ],
+        "id": "844a6677-e2cb-4b0a-8392-9c9c7fe85251",
+        "name": "Job order - Priced"
+      },
+      {
+        "parameters": {
+          "content": "# cjo – Input & extraction\nPDF from the client → requirements → human review of gaps → price from the shared Excel rate card → job order.\nAll data is fictional. Docs and test PDFs: `workflows/README.md`, `workflows/test-documents/`.\n\n**Rules**\n- The model extracts, code validates and calculates\n- A human answers only what is missing and chooses rate source + margin\n- Same rate card and same numbers as the Claude skill (`skills/cjo`)\n- Anything that cannot be priced → `pricing_review_required`, never a guessed rate\n\n**Testing:** the second form does not open by itself – copy `FORM URL` from the browser console (F12). The link must include `?signature=`. If a node looks stuck or shows \"loading data\", refresh the page (F5) or check Executions.",
+          "height": 432,
+          "width": 464,
+          "color": 6
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          -656,
+          -704
+        ],
+        "id": "41a786e9-f9f4-4c56-880a-21b1fc147052",
+        "name": "Sticky Note1"
+      },
+      {
+        "parameters": {
+          "content": "# cjo – Human review\nPDF from the client → requirements → human review of gaps → price from the shared Excel rate card → job order.\nAll data is fictional. Docs and test PDFs: `workflows/README.md`, `workflows/test-documents/`.\n\n**Rules**\n- The model extracts, code validates and calculates\n- A human answers only what is missing and chooses rate source + margin\n- Same rate card and same numbers as the Claude skill (`skills/cjo`)\n- Anything that cannot be priced → `pricing_review_required`, never a guessed rate\n\n**Testing:** the second form does not open by itself – copy `FORM URL` from the browser console (F12). The link must include `?signature=`. If a node looks stuck or shows \"loading data\", refresh the page (F5) or check Executions.",
+          "height": 416,
+          "width": 448
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          384,
+          -896
+        ],
+        "id": "bd75f175-4d0e-4723-a74b-fdb7e9fd620c",
+        "name": "Sticky Note2"
+      },
+      {
+        "parameters": {
+          "content": "# cjo – Rate card\n**Read rate card** – `rate-card.xlsx`, mounted read-only from `skills/cjo/assets`\n**Extract: …** – one node per sheet: rates, role_aliases, seniority_map, settings\n**Merge sheets** – all rows in one input\n**Rate lookup** – port of `cmd_lookup`: position → role, seniority → level → rate range; parses `client_budget` (PLN/day); prepares form texts",
+          "height": 224,
+          "width": 480,
+          "color": "#F1E904"
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          1008,
+          -608
+        ],
+        "id": "24e92fab-280d-41f8-8f19-03c418228600",
+        "name": "Sticky Note3"
+      },
+      {
+        "parameters": {
+          "content": "# cjo – Rate card\n**Read rate card** – `rate-card.xlsx`, mounted read-only from `skills/cjo/assets`\n**Extract: …** – one node per sheet: rates, role_aliases, seniority_map, settings\n**Merge sheets** – all rows in one input\n**Rate lookup** – port of `cmd_lookup`: position → role, seniority → level → rate range; parses `client_budget` (PLN/day); prepares form texts",
+          "height": 256,
+          "width": 400,
+          "color": 5
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          2976,
+          -704
+        ],
+        "id": "5ef97906-e46b-4154-ab1b-8887eef620b0",
+        "name": "Sticky Note4"
       }
     ],
     "connections": {
@@ -763,7 +840,7 @@
         "main": [
           [
             {
-              "node": "No Operation, do nothing",
+              "node": "Job order - Priced",
               "type": "main",
               "index": 0
             }
@@ -804,9 +881,9 @@
     },
     "nodeGroups": [],
     "pinData": {},
-    "versionId": "4a3a7c21-d1df-47c8-b653-088776042aad",
+    "versionId": "11095914-7c69-4bc6-b88c-dd8bf4986ca5",
     "activeVersionId": null,
-    "versionCounter": 468,
+    "versionCounter": 515,
     "triggerCount": 0,
     "sourceWorkflowId": null,
     "tags": [],
